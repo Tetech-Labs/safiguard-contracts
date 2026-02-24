@@ -1,0 +1,34 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# Cargo lock for libraries (keep for workspace)
+# Cargo.lock
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Soroban artifacts
+*.wasm
+!contracts/**/*.wasm
+
+# Test artifacts
+*.profraw
+lcov.info
+
+# Build logs
+build.log
+deploy.log

@@ -1,0 +1,17 @@
+[package]
+name = "safiguard-payout-engine"
+version = "0.1.0"
+edition = "2021"
+description = "SafiGuard automated payout processing engine contract"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+soroban-token-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

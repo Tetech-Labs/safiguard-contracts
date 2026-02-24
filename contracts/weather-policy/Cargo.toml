@@ -1,0 +1,17 @@
+[package]
+name = "safiguard-weather-policy"
+version = "0.1.0"
+edition = "2021"
+description = "SafiGuard parametric weather insurance policy contract"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+soroban-token-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
