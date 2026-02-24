@@ -30,15 +30,21 @@ impl RiskPoolContract {
         }
 
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage().instance().set(&DataKey::TokenAddress, &token_address);
-        env.storage().instance().set(&DataKey::WeatherPolicyContract, &weather_policy_contract);
-        env.storage().instance().set(&DataKey::PayoutEngineContract, &payout_engine_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::TokenAddress, &token_address);
+        env.storage()
+            .instance()
+            .set(&DataKey::WeatherPolicyContract, &weather_policy_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::PayoutEngineContract, &payout_engine_contract);
 
         let config = PoolConfig {
-            min_deposit: 100_0000000,        // 100 XLM minimum
-            lockup_period: 7 * 86400,        // 7 days
-            reserve_ratio: 2000,             // 20% reserve
-            min_capital_adequacy: 15000,     // 1.5x minimum
+            min_deposit: 100_0000000,    // 100 XLM minimum
+            lockup_period: 7 * 86400,    // 7 days
+            reserve_ratio: 2000,         // 20% reserve
+            min_capital_adequacy: 15000, // 1.5x minimum
         };
         env.storage().instance().set(&DataKey::PoolConfig, &config);
 
@@ -99,7 +105,9 @@ impl RiskPoolContract {
         share.deposit_amount += amount;
         share.deposit_timestamp = env.ledger().timestamp();
 
-        env.storage().persistent().set(&DataKey::Share(depositor.clone()), &share);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Share(depositor.clone()), &share);
 
         stats.total_deposits += amount;
         stats.total_shares += shares_to_mint;
@@ -148,7 +156,9 @@ impl RiskPoolContract {
 
         share.shares -= shares;
         share.deposit_amount -= withdrawal_amount;
-        env.storage().persistent().set(&DataKey::Share(holder.clone()), &share);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Share(holder.clone()), &share);
 
         stats.total_deposits -= withdrawal_amount;
         stats.total_shares -= shares;

@@ -6,7 +6,7 @@ use soroban_sdk::{testutils::Address as _, Address, Env};
 fn setup_test() -> (Env, Address, OracleConsumerContractClient<'static>) {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(OracleConsumerContract, ());
+    let contract_id = env.register_contract(None, OracleConsumerContract);
     let client = OracleConsumerContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
     (env, admin, client)

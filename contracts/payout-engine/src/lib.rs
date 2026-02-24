@@ -28,10 +28,16 @@ impl PayoutEngineContract {
             return Err(ContractError::AlreadyInitialized);
         }
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage().instance().set(&DataKey::WeatherPolicyContract, &weather_policy_contract);
-        env.storage().instance().set(&DataKey::RiskPoolContract, &risk_pool_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::WeatherPolicyContract, &weather_policy_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::RiskPoolContract, &risk_pool_contract);
         env.storage().instance().set(&DataKey::PayoutCount, &0_u64);
-        env.storage().instance().set(&DataKey::TotalPaidOut, &0_i128);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalPaidOut, &0_i128);
         Ok(())
     }
 
@@ -57,7 +63,11 @@ impl PayoutEngineContract {
         let multiplier = Self::calculate_multiplier(env.clone(), severity_bps)?;
         let payout_amount = coverage_amount * multiplier as i128 / 10000;
 
-        let mut count: u64 = env.storage().instance().get(&DataKey::PayoutCount).unwrap_or(0);
+        let mut count: u64 = env
+            .storage()
+            .instance()
+            .get(&DataKey::PayoutCount)
+            .unwrap_or(0);
         count += 1;
 
         let severity = Self::classify_severity(severity_bps);
@@ -73,11 +83,19 @@ impl PayoutEngineContract {
             processed: true,
         };
 
-        env.storage().persistent().set(&DataKey::Payout(count), &record);
-        env.storage().persistent().set(&DataKey::PayoutByPolicy(policy_id), &count);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Payout(count), &record);
+        env.storage()
+            .persistent()
+            .set(&DataKey::PayoutByPolicy(policy_id), &count);
         env.storage().instance().set(&DataKey::PayoutCount, &count);
 
-        let mut total: i128 = env.storage().instance().get(&DataKey::TotalPaidOut).unwrap_or(0);
+        let mut total: i128 = env
+            .storage()
+            .instance()
+            .get(&DataKey::TotalPaidOut)
+            .unwrap_or(0);
         total += payout_amount;
         env.storage().instance().set(&DataKey::TotalPaidOut, &total);
 
@@ -87,20 +105,17 @@ impl PayoutEngineContract {
     }
 
     /// Calculate the payout multiplier based on severity (graduated schedule)
-    pub fn calculate_multiplier(
-        _env: Env,
-        severity_bps: u32,
-    ) -> Result<u32, ContractError> {
+    pub fn calculate_multiplier(_env: Env, severity_bps: u32) -> Result<u32, ContractError> {
         if severity_bps > 10000 {
             return Err(ContractError::InvalidSeverity);
         }
 
         let multiplier = if severity_bps <= 2500 {
-            2500  // 25% payout for 0-25% severity
+            2500 // 25% payout for 0-25% severity
         } else if severity_bps <= 5000 {
-            5000  // 50% payout for 25-50% severity
+            5000 // 50% payout for 25-50% severity
         } else if severity_bps <= 7500 {
-            7500  // 75% payout for 50-75% severity
+            7500 // 75% payout for 50-75% severity
         } else {
             10000 // 100% payout for 75-100% severity
         };
@@ -137,15 +152,14 @@ impl PayoutEngineContract {
             let coverage = coverage_amounts.get(i).unwrap();
             let severity = severity_bps_list.get(i).unwrap();
 
-            let payout_id = Self::process_payout(
-                env.clone(),
-                policy_id,
-                recipient,
-                coverage,
-                severity,
-            )?;
+            let payout_id =
+                Self::process_payout(env.clone(), policy_id, recipient, coverage, severity)?;
 
-            if let Some(record) = env.storage().persistent().get::<DataKey, PayoutRecord>(&DataKey::Payout(payout_id)) {
+            if let Some(record) = env
+                .storage()
+                .persistent()
+                .get::<DataKey, PayoutRecord>(&DataKey::Payout(payout_id))
+            {
                 total_amount += record.amount;
             }
             processed += 1;

@@ -29,9 +29,15 @@ impl WeatherPolicyContract {
             return Err(ContractError::AlreadyInitialized);
         }
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage().instance().set(&DataKey::OracleContract, &oracle_contract);
-        env.storage().instance().set(&DataKey::RiskPoolContract, &risk_pool_contract);
-        env.storage().instance().set(&DataKey::PayoutEngineContract, &payout_engine_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::OracleContract, &oracle_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::RiskPoolContract, &risk_pool_contract);
+        env.storage()
+            .instance()
+            .set(&DataKey::PayoutEngineContract, &payout_engine_contract);
         env.storage().instance().set(&DataKey::PolicyCount, &0_u64);
 
         let default_params = PremiumParams {
@@ -40,7 +46,9 @@ impl WeatherPolicyContract {
             season_factor: 100,   // 1.00x
             loading_factor: 105,  // 1.05x (5% loading)
         };
-        env.storage().instance().set(&DataKey::PremiumParams, &default_params);
+        env.storage()
+            .instance()
+            .set(&DataKey::PremiumParams, &default_params);
         Ok(())
     }
 
@@ -62,9 +70,18 @@ impl WeatherPolicyContract {
             return Err(ContractError::InvalidDuration);
         }
 
-        let premium = Self::calculate_premium(env.clone(), coverage_amount, region_id, coverage_type.clone() as u32)?;
+        let premium = Self::calculate_premium(
+            env.clone(),
+            coverage_amount,
+            region_id,
+            coverage_type.clone() as u32,
+        )?;
 
-        let mut count: u64 = env.storage().instance().get(&DataKey::PolicyCount).unwrap_or(0);
+        let mut count: u64 = env
+            .storage()
+            .instance()
+            .get(&DataKey::PolicyCount)
+            .unwrap_or(0);
         count += 1;
 
         let now = env.ledger().timestamp();
@@ -81,7 +98,9 @@ impl WeatherPolicyContract {
             payout_amount: 0,
         };
 
-        env.storage().persistent().set(&DataKey::Policy(count), &policy);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Policy(count), &policy);
         env.storage().instance().set(&DataKey::PolicyCount, &count);
 
         events::emit_policy_created(&env, count, &holder, coverage_amount);
@@ -143,7 +162,9 @@ impl WeatherPolicyContract {
 
         policy.status = PolicyStatus::Triggered;
         policy.payout_amount = payout_amount;
-        env.storage().persistent().set(&DataKey::Policy(policy_id), &policy);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Policy(policy_id), &policy);
 
         events::emit_policy_triggered(&env, policy_id, severity_bps);
         events::emit_payout_processed(&env, policy_id, &policy.holder, payout_amount);
@@ -184,7 +205,9 @@ impl WeatherPolicyContract {
         let refund = policy.premium_paid * remaining_ratio / 10000;
 
         policy.status = PolicyStatus::Cancelled;
-        env.storage().persistent().set(&DataKey::Policy(policy_id), &policy);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Policy(policy_id), &policy);
 
         events::emit_policy_cancelled(&env, policy_id, refund);
 
@@ -204,10 +227,16 @@ impl WeatherPolicyContract {
         let mut expired_count = 0_u32;
 
         for policy_id in policy_ids.iter() {
-            if let Some(mut policy) = env.storage().persistent().get::<DataKey, Policy>(&DataKey::Policy(policy_id)) {
+            if let Some(mut policy) = env
+                .storage()
+                .persistent()
+                .get::<DataKey, Policy>(&DataKey::Policy(policy_id))
+            {
                 if policy.status == PolicyStatus::Active && now > policy.end_timestamp {
                     policy.status = PolicyStatus::Expired;
-                    env.storage().persistent().set(&DataKey::Policy(policy_id), &policy);
+                    env.storage()
+                        .persistent()
+                        .set(&DataKey::Policy(policy_id), &policy);
                     events::emit_policy_expired(&env, policy_id);
                     expired_count += 1;
                 }

@@ -15,10 +15,10 @@ pub struct OracleOperator {
 pub struct WeatherReport {
     pub operator: Address,
     pub region_id: u32,
-    pub temperature: i64,   // Celsius * 100 (e.g., 2550 = 25.50C)
-    pub rainfall: i64,      // mm * 100
-    pub humidity: i64,      // percentage * 100
-    pub wind_speed: i64,    // km/h * 100
+    pub temperature: i64, // Celsius * 100 (e.g., 2550 = 25.50C)
+    pub rainfall: i64,    // mm * 100
+    pub humidity: i64,    // percentage * 100
+    pub wind_speed: i64,  // km/h * 100
     pub timestamp: u64,
 }
 
@@ -44,7 +44,7 @@ pub enum DataKey {
     OperatorList,
     MinConsensus,
     MaxStaleness,
-    Report(u32, Address),       // (region_id, operator)
-    LatestReport(u32),          // region_id
-    ReportCount(u32),           // region_id
+    Report(u32, Address), // (region_id, operator)
+    LatestReport(u32),    // region_id
+    ReportCount(u32),     // region_id
 }

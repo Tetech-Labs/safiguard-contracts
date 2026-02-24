@@ -28,9 +28,15 @@ impl GovernanceContract {
             return Err(ContractError::AlreadyInitialized);
         }
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage().instance().set(&DataKey::VotingPeriod, &voting_period_seconds);
-        env.storage().instance().set(&DataKey::MinQuorum, &min_quorum);
-        env.storage().instance().set(&DataKey::ProposalCount, &0_u64);
+        env.storage()
+            .instance()
+            .set(&DataKey::VotingPeriod, &voting_period_seconds);
+        env.storage()
+            .instance()
+            .set(&DataKey::MinQuorum, &min_quorum);
+        env.storage()
+            .instance()
+            .set(&DataKey::ProposalCount, &0_u64);
         Ok(())
     }
 
@@ -56,7 +62,11 @@ impl GovernanceContract {
             .get(&DataKey::MinQuorum)
             .ok_or(ContractError::NotInitialized)?;
 
-        let mut count: u64 = env.storage().instance().get(&DataKey::ProposalCount).unwrap_or(0);
+        let mut count: u64 = env
+            .storage()
+            .instance()
+            .get(&DataKey::ProposalCount)
+            .unwrap_or(0);
         count += 1;
 
         let now = env.ledger().timestamp();
@@ -82,8 +92,12 @@ impl GovernanceContract {
             quorum: min_quorum,
         };
 
-        env.storage().persistent().set(&DataKey::Proposal(count), &proposal);
-        env.storage().instance().set(&DataKey::ProposalCount, &count);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Proposal(count), &proposal);
+        env.storage()
+            .instance()
+            .set(&DataKey::ProposalCount, &count);
 
         events::emit_proposal_created(&env, count, &proposer);
 
@@ -114,7 +128,11 @@ impl GovernanceContract {
             return Err(ContractError::ProposalExpired);
         }
 
-        if env.storage().persistent().has(&DataKey::Vote(proposal_id, voter.clone())) {
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::Vote(proposal_id, voter.clone()))
+        {
             return Err(ContractError::AlreadyVoted);
         }
 
@@ -138,8 +156,12 @@ impl GovernanceContract {
             timestamp: now,
         };
 
-        env.storage().persistent().set(&DataKey::Vote(proposal_id, voter.clone()), &vote_record);
-        env.storage().persistent().set(&DataKey::Proposal(proposal_id), &proposal);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Vote(proposal_id, voter.clone()), &vote_record);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Proposal(proposal_id), &proposal);
 
         events::emit_vote_cast(&env, proposal_id, &voter, support);
 
@@ -172,7 +194,9 @@ impl GovernanceContract {
             ProposalStatus::Rejected
         };
 
-        env.storage().persistent().set(&DataKey::Proposal(proposal_id), &proposal);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Proposal(proposal_id), &proposal);
 
         events::emit_proposal_finalized(&env, proposal_id, passed);
 
